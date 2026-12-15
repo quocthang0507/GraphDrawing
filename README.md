@@ -23,8 +23,10 @@
 
 ## Yêu cầu & Build
 
-- **.NET 11 SDK** (`net11.0` cho `GraphLibrary` & `GraphLibrary.Tests`, `net11.0-windows` cho `GraphDrawing`).
-- Khi chạy ứng dụng Windows Forms trên Windows cần **.NET Desktop Runtime 11**.
+- **.NET 11 SDK**:
+  - `GraphLibrary` (`net11.0`) & `GraphLibrary.Tests` (`net11.0`)
+  - `GraphDrawing` (`net11.0-windows`, WinForms cho Windows)
+  - `GraphDrawing.Maui` (`net11.0-maccatalyst`, .NET MAUI chạy trực tiếp trên macOS; cần workload `maui-maccatalyst` và Xcode)
 
 ```bash
 # Build toàn bộ solution
@@ -32,6 +34,10 @@ dotnet build GraphDrawing.sln
 
 # Chạy unit test cho GraphLibrary
 dotnet test GraphDrawing.sln
+
+# Build & chạy ứng dụng MAUI trên macOS
+dotnet build GraphDrawing.Maui/GraphDrawing.Maui.csproj -f net11.0-maccatalyst
+open GraphDrawing.Maui/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/GraphDrawing.app
 ```
 
 ## Hướng dẫn sử dụng

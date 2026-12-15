@@ -1,4 +1,4 @@
-﻿namespace GraphLibrary;
+namespace GraphLibrary;
 
 public enum EnumFuncs
 {
