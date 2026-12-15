@@ -8,36 +8,48 @@ public sealed class PlottedExpressionItem : INotifyPropertyChanged
 {
 	public static readonly Color[] Palette =
 	[
-		Colors.Red,
-		Colors.ForestGreen,
-		Colors.RoyalBlue,
-		Colors.Purple,
-		Colors.DarkOrange,
-		Colors.Teal,
-		Colors.Crimson,
-		Colors.SaddleBrown,
-		Colors.Navy,
-		Colors.Magenta
+		Color.FromArgb("#EF4444"),
+		Color.FromArgb("#16A34A"),
+		Color.FromArgb("#2563EB"),
+		Color.FromArgb("#9333EA"),
+		Color.FromArgb("#EA580C"),
+		Color.FromArgb("#0D9488"),
+		Color.FromArgb("#DB2777"),
+		Color.FromArgb("#854D0E"),
+		Color.FromArgb("#1E3A8A"),
+		Color.FromArgb("#4F46E5")
 	];
 
+	private IEvaluatable _expression;
 	private Color _color;
-	private bool _isVisible = true;
+	private bool _isVisible;
 	private bool _showDerivative;
 
 	public PlottedExpressionItem(IEvaluatable expression, Color color, bool isVisible = true)
 	{
-		Expression = expression ?? throw new ArgumentNullException(nameof(expression));
+		_expression = expression ?? throw new ArgumentNullException(nameof(expression));
 		_color = color;
 		_isVisible = isVisible;
 	}
 
-	public IEvaluatable Expression { get; }
+	public IEvaluatable Expression
+	{
+		get => _expression;
+		set
+		{
+			_expression = value ?? throw new ArgumentNullException(nameof(value));
+			OnPropertyChanged();
+			OnPropertyChanged(nameof(DisplayText));
+			OnPropertyChanged(nameof(IsValid));
+			OnPropertyChanged(nameof(ErrorMessage));
+		}
+	}
 
-	public string DisplayText => Expression.ExpressionText;
+	public string DisplayText => _expression.ExpressionText;
 
-	public bool IsValid => Expression.IsValid;
+	public bool IsValid => _expression.IsValid;
 
-	public string? ErrorMessage => Expression.ErrorMessage;
+	public string? ErrorMessage => _expression.ErrorMessage;
 
 	public Color Color
 	{
@@ -74,9 +86,15 @@ public sealed class PlottedExpressionItem : INotifyPropertyChanged
 			{
 				_showDerivative = value;
 				OnPropertyChanged();
+				OnPropertyChanged(nameof(DerivativeButtonBg));
+				OnPropertyChanged(nameof(DerivativeButtonText));
 			}
 		}
 	}
+
+	public Color DerivativeButtonBg => _showDerivative ? Color.FromArgb("#4338CA") : Color.FromArgb("#EEF2FF");
+
+	public Color DerivativeButtonText => _showDerivative ? Colors.White : Color.FromArgb("#4338CA");
 
 	public void CycleColor()
 	{

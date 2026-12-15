@@ -4,425 +4,581 @@
              xmlns:models="clr-namespace:GraphDrawing.Maui.Models"
              x:Class="GraphDrawing.Maui.MainPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#FFFFFF">
+             BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}">
 
-    <Grid ColumnDefinitions="370,*">
-        <!-- Cột trái: Bảng điều khiển -->
-        <Border Grid.Column="0"
-                BackgroundColor="#F8FAFC"
-                Stroke="#E2E8F0"
+    <Grid x:Name="MainGrid" ColumnDefinitions="375,*">
+        <!-- Cột trái: Sidebar 3 Tab -->
+        <Border x:Name="SidebarBorder"
+                Grid.Column="0"
+                BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
                 StrokeThickness="0,0,1,0">
-            <ScrollView Padding="14">
-                <VerticalStackLayout Spacing="12">
-                    <!-- Tiêu đề -->
-                    <VerticalStackLayout Spacing="2">
-                        <Label Text="GraphDrawing"
-                               FontSize="20"
+            <Grid RowDefinitions="Auto,Auto,*" Padding="12" RowSpacing="10">
+                <!-- Header -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <VerticalStackLayout Grid.Column="0" Spacing="1">
+                        <Label x:Name="TitleLabel"
+                               Text="GraphDrawing"
+                               FontSize="19"
                                FontAttributes="Bold"
-                               TextColor="#0F172A" />
-                        <Label Text=".NET 11 MAUI • Đồ thị &amp; Giải tích"
-                               FontSize="12"
-                               TextColor="#64748B" />
+                               TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                        <Label x:Name="SubtitleLabel"
+                               Text=".NET 11 MAUI • Đồ thị &amp; Giải tích"
+                               FontSize="11.5"
+                               TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
                     </VerticalStackLayout>
+                    <Button x:Name="ThemeToggleButton"
+                            Grid.Column="1"
+                            Text="🌙 Tối"
+                            Clicked="OnToggleThemeClicked"
+                            BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                            TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                            FontSize="11.5"
+                            Padding="10,4"
+                            HeightRequest="30"
+                            CornerRadius="6"
+                            VerticalOptions="Center" />
+                </Grid>
 
-                    <!-- Nhập biểu thức -->
-                    <Border BackgroundColor="#FFFFFF"
-                            Stroke="#E2E8F0"
-                            StrokeShape="RoundRectangle 8"
-                            Padding="10">
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="Nhập biểu thức f(x)"
-                                   FontSize="13"
-                                   FontAttributes="Bold"
-                                   TextColor="#1E293B" />
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                <Entry x:Name="ExprEntry"
-                                       Grid.Column="0"
-                                       Placeholder="Ví dụ: 2x^2 - sin(x)"
-                                       TextColor="#0F172A"
-                                       PlaceholderColor="#94A3B8"
-                                       FontSize="13"
-                                       TextChanged="OnExprTextChanged"
-                                       Completed="OnAddExprClicked" />
-                                <Button Grid.Column="1"
-                                        Text="Thêm"
-                                        Clicked="OnAddExprClicked"
-                                        BackgroundColor="#2563EB"
-                                        TextColor="#FFFFFF"
-                                        Padding="12,6"
-                                        HeightRequest="36"
-                                        CornerRadius="6" />
-                            </Grid>
-                            <Label x:Name="ValidationLabel"
-                                   Text="Hỗ trợ: 2x, sin(x), x^2, pi, e, sqrt(x)..."
-                                   FontSize="11"
-                                   TextColor="#64748B" />
-                            <Picker x:Name="SamplePicker"
-                                    Title="Chọn nhanh biểu thức mẫu..."
-                                    FontSize="12"
-                                    TextColor="#0F172A"
-                                    SelectedIndexChanged="OnSampleSelected" />
-                        </VerticalStackLayout>
-                    </Border>
+                <!-- Thanh 3 Tab -->
+                <Border x:Name="TabBarBorder"
+                        Grid.Row="1"
+                        BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#0F172A}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="3">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="3">
+                        <Button x:Name="TabGraphBtn"
+                                Grid.Column="0"
+                                Text="Đồ thị"
+                                Clicked="OnTabGraphClicked"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#334155}"
+                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                Padding="6,4"
+                                HeightRequest="30"
+                                CornerRadius="6" />
+                        <Button x:Name="TabToolsBtn"
+                                Grid.Column="1"
+                                Text="Phân tích"
+                                Clicked="OnTabToolsClicked"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                                FontSize="12"
+                                Padding="6,4"
+                                HeightRequest="30"
+                                CornerRadius="6" />
+                        <Button x:Name="TabSettingsBtn"
+                                Grid.Column="2"
+                                Text="Cài đặt"
+                                Clicked="OnTabSettingsClicked"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                                FontSize="12"
+                                Padding="6,4"
+                                HeightRequest="30"
+                                CornerRadius="6" />
+                    </Grid>
+                </Border>
 
-                    <!-- Danh sách biểu thức -->
-                    <Border BackgroundColor="#FFFFFF"
-                            Stroke="#E2E8F0"
-                            StrokeShape="RoundRectangle 8"
-                            Padding="10">
-                        <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Text="Danh sách biểu thức"
-                                       FontSize="13"
-                                       FontAttributes="Bold"
-                                       TextColor="#1E293B"
-                                       VerticalOptions="Center" />
-                                <Button Grid.Column="1"
-                                        Text="Xóa hết"
-                                        Clicked="OnClearAllClicked"
-                                        BackgroundColor="#F1F5F9"
-                                        TextColor="#DC2626"
-                                        FontSize="11"
-                                        Padding="8,4"
-                                        HeightRequest="28"
-                                        CornerRadius="5" />
-                            </Grid>
+                <!-- Nội dung Tab -->
+                <ScrollView Grid.Row="2">
+                    <VerticalStackLayout Spacing="10">
+                        <!-- TAB 1: ĐỒ THỊ -->
+                        <VerticalStackLayout x:Name="GraphTabPanel" Spacing="10">
+                            <!-- Card Nhập biểu thức -->
+                            <Border x:Name="InputCardBorder"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10">
+                                <VerticalStackLayout Spacing="7">
+                                    <Label Text="Nhập biểu thức f(x)"
+                                           FontSize="12.5"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" />
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                                        <Entry x:Name="ExprEntry"
+                                               Grid.Column="0"
+                                               Placeholder="Ví dụ: 2x^2 - sin(x)"
+                                               TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                               PlaceholderColor="#94A3B8"
+                                               FontSize="13"
+                                               HeightRequest="34"
+                                               TextChanged="OnExprTextChanged"
+                                               Completed="OnAddExprClicked" />
+                                        <Button x:Name="AddExprBtn"
+                                                Grid.Column="1"
+                                                Text="Thêm"
+                                                Clicked="OnAddExprClicked"
+                                                BackgroundColor="#2563EB"
+                                                TextColor="#FFFFFF"
+                                                FontSize="12"
+                                                Padding="11,4"
+                                                HeightRequest="34"
+                                                CornerRadius="6" />
+                                        <Button x:Name="CancelEditBtn"
+                                                Grid.Column="2"
+                                                Text="Hủy"
+                                                IsVisible="False"
+                                                Clicked="OnCancelEditClicked"
+                                                BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                                TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}"
+                                                FontSize="12"
+                                                Padding="8,4"
+                                                HeightRequest="34"
+                                                CornerRadius="6" />
+                                    </Grid>
+                                    <Label x:Name="ValidationLabel"
+                                           Text="Hỗ trợ: 2x, sin(x), x^2, pi, e, sqrt(x)..."
+                                           FontSize="11"
+                                           TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
 
-                            <CollectionView x:Name="ExpressionsCollection"
-                                            HeightRequest="155"
-                                            SelectionMode="None">
-                                <CollectionView.ItemTemplate>
-                                    <DataTemplate x:DataType="models:PlottedExpressionItem">
-                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto"
-                                              ColumnSpacing="6"
-                                              Padding="2,4">
-                                            <CheckBox Grid.Column="0"
-                                                      IsChecked="{Binding IsVisible}"
-                                                      CheckedChanged="OnExpressionVisibilityChanged"
-                                                      VerticalOptions="Center" />
-                                            <Button Grid.Column="1"
-                                                    WidthRequest="18"
-                                                    HeightRequest="18"
-                                                    MinimumWidthRequest="18"
-                                                    MinimumHeightRequest="18"
-                                                    CornerRadius="9"
-                                                    Padding="0"
-                                                    BackgroundColor="{Binding Color}"
-                                                    Clicked="OnCycleColorClicked"
-                                                    CommandParameter="{Binding .}"
-                                                    VerticalOptions="Center" />
-                                            <Label Grid.Column="2"
-                                                   Text="{Binding DisplayText}"
-                                                   FontSize="12"
-                                                   TextColor="#0F172A"
-                                                   LineBreakMode="TailTruncation"
-                                                   VerticalOptions="Center" />
-                                            <Button Grid.Column="3"
-                                                    Text="f'"
-                                                    FontSize="11"
-                                                    Padding="6,2"
-                                                    HeightRequest="26"
-                                                    MinimumWidthRequest="28"
-                                                    CornerRadius="5"
-                                                    BackgroundColor="#EEF2FF"
-                                                    TextColor="#4338CA"
-                                                    Clicked="OnToggleDerivativeClicked"
-                                                    CommandParameter="{Binding .}"
-                                                    VerticalOptions="Center" />
-                                            <Button Grid.Column="4"
-                                                    Text="✕"
-                                                    FontSize="11"
-                                                    Padding="6,2"
-                                                    HeightRequest="26"
-                                                    MinimumWidthRequest="28"
-                                                    CornerRadius="5"
-                                                    BackgroundColor="#FEE2E2"
-                                                    TextColor="#B91C1C"
-                                                    Clicked="OnRemoveExpressionClicked"
-                                                    CommandParameter="{Binding .}"
-                                                    VerticalOptions="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </CollectionView.ItemTemplate>
-                            </CollectionView>
-                        </VerticalStackLayout>
-                    </Border>
+                                    <!-- Bàn phím toán học nhanh -->
+                                    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">
+                                        <Button Text="sin(" Clicked="OnMathChipClicked" CommandParameter="sin(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="cos(" Clicked="OnMathChipClicked" CommandParameter="cos(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="tan(" Clicked="OnMathChipClicked" CommandParameter="tan(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="sqrt(" Clicked="OnMathChipClicked" CommandParameter="sqrt(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="ln(" Clicked="OnMathChipClicked" CommandParameter="ln(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="abs(" Clicked="OnMathChipClicked" CommandParameter="abs(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="exp(" Clicked="OnMathChipClicked" CommandParameter="exp(" Margin="0,2,4,2" Padding="7,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="^" Clicked="OnMathChipClicked" CommandParameter="^" Margin="0,2,4,2" Padding="8,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="pi" Clicked="OnMathChipClicked" CommandParameter="pi" Margin="0,2,4,2" Padding="8,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="e" Clicked="OnMathChipClicked" CommandParameter="e" Margin="0,2,4,2" Padding="8,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text="(" Clicked="OnMathChipClicked" CommandParameter="(" Margin="0,2,4,2" Padding="8,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                        <Button Text=")" Clicked="OnMathChipClicked" CommandParameter=")" Margin="0,2,0,2" Padding="8,2" HeightRequest="26" FontSize="11" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}" TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" CornerRadius="5" />
+                                    </FlexLayout>
 
-                    <!-- Cài đặt đồ thị -->
-                    <Border BackgroundColor="#FFFFFF"
-                            Stroke="#E2E8F0"
-                            StrokeShape="RoundRectangle 8"
-                            Padding="10">
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="Cài đặt đồ thị"
-                                   FontSize="13"
-                                   FontAttributes="Bold"
-                                   TextColor="#1E293B" />
-
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="Hệ tọa độ" FontSize="11" TextColor="#475569" />
-                                    <Picker x:Name="ModePicker"
+                                    <Picker x:Name="SamplePicker"
+                                            Title="Chọn nhanh biểu thức mẫu..."
                                             FontSize="12"
-                                            TextColor="#0F172A"
-                                            SelectedIndexChanged="OnModeChanged">
-                                        <Picker.ItemsSource>
-                                            <x:Array Type="{x:Type x:String}">
-                                                <x:String>Descartes (Cartesian)</x:String>
-                                                <x:String>Cực (Polar)</x:String>
-                                            </x:Array>
-                                        </Picker.ItemsSource>
-                                    </Picker>
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                    <Label Text="Đơn vị góc" FontSize="11" TextColor="#475569" />
-                                    <Picker x:Name="AngleModePicker"
-                                            FontSize="12"
-                                            TextColor="#0F172A"
-                                            SelectedIndexChanged="OnAngleModeChanged">
-                                        <Picker.ItemsSource>
-                                            <x:Array Type="{x:Type x:String}">
-                                                <x:String>Radian</x:String>
-                                                <x:String>Độ (°)</x:String>
-                                            </x:Array>
-                                        </Picker.ItemsSource>
-                                    </Picker>
-                                </VerticalStackLayout>
-                            </Grid>
-
-                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="X min" FontSize="11" TextColor="#475569" />
-                                    <Entry x:Name="XMinEntry" Text="-8" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                    <Label Text="X max" FontSize="11" TextColor="#475569" />
-                                    <Entry x:Name="XMaxEntry" Text="8" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="2" Spacing="2">
-                                    <Label Text="Y min" FontSize="11" TextColor="#475569" />
-                                    <Entry x:Name="YMinEntry" Text="-8" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="3" Spacing="2">
-                                    <Label Text="Y max" FontSize="11" TextColor="#475569" />
-                                    <Entry x:Name="YMaxEntry" Text="8" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                </VerticalStackLayout>
-                            </Grid>
-
-                            <Button Text="Áp dụng phạm vi"
-                                    Clicked="OnApplyRangeClicked"
-                                    BackgroundColor="#E2E8F0"
-                                    TextColor="#0F172A"
-                                    FontSize="12"
-                                    HeightRequest="32"
-                                    CornerRadius="6" />
-
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                <Label Grid.Column="0" Text="Nét vẽ:" FontSize="12" TextColor="#475569" VerticalOptions="Center" />
-                                <Slider x:Name="PenWidthSlider"
-                                        Grid.Column="1"
-                                        Minimum="1"
-                                        Maximum="5"
-                                        Value="2"
-                                        ValueChanged="OnPenWidthChanged" />
-                                <Label x:Name="PenWidthLabel"
-                                       Grid.Column="2"
-                                       Text="2 px"
-                                       FontSize="12"
-                                       TextColor="#0F172A"
-                                       VerticalOptions="Center" />
-                            </Grid>
-
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-                                <HorizontalStackLayout Grid.Column="0" Spacing="4">
-                                    <Switch x:Name="GridSwitch" IsToggled="True" Toggled="OnDisplayOptionToggled" />
-                                    <Label Text="Lưới" FontSize="11" TextColor="#334155" VerticalOptions="Center" />
-                                </HorizontalStackLayout>
-                                <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                                    <Switch x:Name="LegendSwitch" IsToggled="True" Toggled="OnDisplayOptionToggled" />
-                                    <Label Text="Chú thích" FontSize="11" TextColor="#334155" VerticalOptions="Center" />
-                                </HorizontalStackLayout>
-                                <HorizontalStackLayout Grid.Column="2" Spacing="4">
-                                    <Switch x:Name="CrosshairSwitch" IsToggled="True" Toggled="OnDisplayOptionToggled" />
-                                    <Label Text="Gióng" FontSize="11" TextColor="#334155" VerticalOptions="Center" />
-                                </HorizontalStackLayout>
-                            </Grid>
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <!-- Công cụ mở rộng: Phân tích hàm số / Bảng giá trị -->
-                    <Border BackgroundColor="#FFFFFF"
-                            Stroke="#E2E8F0"
-                            StrokeShape="RoundRectangle 8"
-                            Padding="10">
-                        <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                <Button x:Name="TabAnalyzeButton"
-                                        Grid.Column="0"
-                                        Text="Phân tích hàm số"
-                                        Clicked="OnShowAnalyzeTabClicked"
-                                        BackgroundColor="#2563EB"
-                                        TextColor="#FFFFFF"
-                                        FontSize="12"
-                                        HeightRequest="32"
-                                        CornerRadius="6" />
-                                <Button x:Name="TabTableButton"
-                                        Grid.Column="1"
-                                        Text="Bảng giá trị"
-                                        Clicked="OnShowTableTabClicked"
-                                        BackgroundColor="#E2E8F0"
-                                        TextColor="#0F172A"
-                                        FontSize="12"
-                                        HeightRequest="32"
-                                        CornerRadius="6" />
-                            </Grid>
-
-                            <!-- Panel Phân tích hàm số -->
-                            <VerticalStackLayout x:Name="AnalyzePanel" Spacing="6">
-                                <Picker x:Name="AnalyzeFunc1Picker" Title="Chọn f(x)" FontSize="12" TextColor="#0F172A" />
-                                <Picker x:Name="AnalyzeFunc2Picker" Title="Giao điểm với g(x) (tùy chọn)" FontSize="12" TextColor="#0F172A" />
-                                <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="6">
-                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                        <Label Text="a" FontSize="11" TextColor="#475569" />
-                                        <Entry x:Name="AnalyzeAEntry" Text="-8" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                    </VerticalStackLayout>
-                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                        <Label Text="b" FontSize="11" TextColor="#475569" />
-                                        <Entry x:Name="AnalyzeBEntry" Text="8" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                    </VerticalStackLayout>
-                                    <VerticalStackLayout Grid.Column="2" Spacing="2">
-                                        <Label Text="x₀" FontSize="11" TextColor="#475569" />
-                                        <Entry x:Name="AnalyzeX0Entry" Text="0" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                    </VerticalStackLayout>
-                                    <Button Grid.Column="3"
-                                            Text="Phân tích"
-                                            Clicked="OnRunAnalysisClicked"
-                                            BackgroundColor="#0F766E"
-                                            TextColor="#FFFFFF"
-                                            FontSize="12"
-                                            Padding="10,6"
                                             HeightRequest="34"
-                                            VerticalOptions="End"
-                                            CornerRadius="6" />
-                                </Grid>
-                                <Editor x:Name="AnalysisResultEditor"
-                                        IsReadOnly="True"
-                                        HeightRequest="160"
-                                        FontFamily="Menlo"
-                                        FontSize="11"
-                                        BackgroundColor="#F8FAFC"
-                                        TextColor="#0F172A" />
-                            </VerticalStackLayout>
+                                            TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                            TitleColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                                            SelectedIndexChanged="OnSampleSelected" />
+                                </VerticalStackLayout>
+                            </Border>
 
-                            <!-- Panel Bảng giá trị -->
-                            <VerticalStackLayout x:Name="TablePanel" IsVisible="False" Spacing="6">
-                                <Picker x:Name="TableFuncPicker" Title="Chọn hàm f(x)" FontSize="12" TextColor="#0F172A" />
-                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
-                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                        <Label Text="Từ X" FontSize="11" TextColor="#475569" />
-                                        <Entry x:Name="TableStartEntry" Text="-5" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
+                            <!-- Card Danh sách biểu thức -->
+                            <Border x:Name="ExpressionsCardBorder"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4">
+                                        <Label Grid.Column="0"
+                                               Text="Danh sách biểu thức"
+                                               FontSize="12.5"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}"
+                                               VerticalOptions="Center" />
+                                        <Button Grid.Column="1"
+                                                Text="Lưu"
+                                                Clicked="OnSaveJsonClicked"
+                                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#E2E8F0}"
+                                                FontSize="11"
+                                                Padding="7,3"
+                                                HeightRequest="26"
+                                                CornerRadius="5" />
+                                        <Button Grid.Column="2"
+                                                Text="Mở"
+                                                Clicked="OnLoadJsonClicked"
+                                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#E2E8F0}"
+                                                FontSize="11"
+                                                Padding="7,3"
+                                                HeightRequest="26"
+                                                CornerRadius="5" />
+                                        <Button Grid.Column="3"
+                                                Text="Xóa hết"
+                                                Clicked="OnClearAllClicked"
+                                                BackgroundColor="#FEE2E2"
+                                                TextColor="#DC2626"
+                                                FontSize="11"
+                                                Padding="7,3"
+                                                HeightRequest="26"
+                                                CornerRadius="5" />
+                                    </Grid>
+
+                                    <Label Text="Nhấp biểu thức để sửa • Nhấp chấm màu để đổi màu"
+                                           FontSize="10.5"
+                                           TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+
+                                    <CollectionView x:Name="ExpressionsCollection"
+                                                    HeightRequest="290"
+                                                    SelectionMode="None">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate x:DataType="models:PlottedExpressionItem">
+                                                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+                                                      ColumnSpacing="6"
+                                                      Padding="2,5">
+                                                    <CheckBox Grid.Column="0"
+                                                              IsChecked="{Binding IsVisible}"
+                                                              CheckedChanged="OnExpressionVisibilityChanged"
+                                                              VerticalOptions="Center" />
+                                                    <Button Grid.Column="1"
+                                                            WidthRequest="18"
+                                                            HeightRequest="18"
+                                                            MinimumWidthRequest="18"
+                                                            MinimumHeightRequest="18"
+                                                            CornerRadius="9"
+                                                            Padding="0"
+                                                            BackgroundColor="{Binding Color}"
+                                                            Clicked="OnCycleColorClicked"
+                                                            CommandParameter="{Binding .}"
+                                                            VerticalOptions="Center" />
+                                                    <Label Grid.Column="2"
+                                                           Text="{Binding DisplayText}"
+                                                           FontSize="12.5"
+                                                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                                           LineBreakMode="TailTruncation"
+                                                           VerticalOptions="Center">
+                                                        <Label.GestureRecognizers>
+                                                            <TapGestureRecognizer Tapped="OnEditExpressionTapped"
+                                                                                  CommandParameter="{Binding .}" />
+                                                        </Label.GestureRecognizers>
+                                                    </Label>
+                                                    <Button Grid.Column="3"
+                                                            Text="f'"
+                                                            FontSize="11"
+                                                            Padding="7,2"
+                                                            HeightRequest="26"
+                                                            MinimumWidthRequest="28"
+                                                            CornerRadius="5"
+                                                            BackgroundColor="{Binding DerivativeButtonBg}"
+                                                            TextColor="{Binding DerivativeButtonText}"
+                                                            Clicked="OnToggleDerivativeClicked"
+                                                            CommandParameter="{Binding .}"
+                                                            VerticalOptions="Center" />
+                                                    <Button Grid.Column="4"
+                                                            Text="✕"
+                                                            FontSize="11"
+                                                            Padding="7,2"
+                                                            HeightRequest="26"
+                                                            MinimumWidthRequest="28"
+                                                            CornerRadius="5"
+                                                            BackgroundColor="#FEE2E2"
+                                                            TextColor="#B91C1C"
+                                                            Clicked="OnRemoveExpressionClicked"
+                                                            CommandParameter="{Binding .}"
+                                                            VerticalOptions="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- TAB 2: PHÂN TÍCH & BẢNG GIÁ TRỊ -->
+                        <VerticalStackLayout x:Name="ToolsTabPanel" IsVisible="False" Spacing="10">
+                            <Border x:Name="ToolsCardBorder"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                        <Button x:Name="SubTabAnalyzeBtn"
+                                                Grid.Column="0"
+                                                Text="Phân tích hàm số"
+                                                Clicked="OnShowAnalyzeTabClicked"
+                                                BackgroundColor="#2563EB"
+                                                TextColor="#FFFFFF"
+                                                FontSize="12"
+                                                HeightRequest="32"
+                                                CornerRadius="6" />
+                                        <Button x:Name="SubTabTableBtn"
+                                                Grid.Column="1"
+                                                Text="Bảng giá trị"
+                                                Clicked="OnShowTableTabClicked"
+                                                BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#1E293B}"
+                                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#E2E8F0}"
+                                                FontSize="12"
+                                                HeightRequest="32"
+                                                CornerRadius="6" />
+                                    </Grid>
+
+                                    <!-- Panel Phân tích -->
+                                    <VerticalStackLayout x:Name="AnalyzePanel" Spacing="7">
+                                        <Picker x:Name="AnalyzeFunc1Picker" Title="Chọn f(x)" FontSize="12" HeightRequest="34" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" TitleColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+                                        <Picker x:Name="AnalyzeFunc2Picker" Title="Giao điểm với g(x) (tùy chọn)" FontSize="12" HeightRequest="34" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" TitleColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                <Label Text="Từ a" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                                <Entry x:Name="AnalyzeAEntry" Text="-8" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="Đến b" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                                <Entry x:Name="AnalyzeBEntry" Text="8" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                                <Label Text="Tại x₀" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                                <Entry x:Name="AnalyzeX0Entry" Text="0" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <Button Grid.Column="0"
+                                                    Text="Phân tích &amp; Chấm điểm"
+                                                    Clicked="OnRunAnalysisClicked"
+                                                    BackgroundColor="#0F766E"
+                                                    TextColor="#FFFFFF"
+                                                    FontSize="12"
+                                                    HeightRequest="34"
+                                                    CornerRadius="6" />
+                                            <Button Grid.Column="1"
+                                                    Text="Xóa điểm"
+                                                    Clicked="OnClearMarkersClicked"
+                                                    BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                                    TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                                    FontSize="12"
+                                                    Padding="10,4"
+                                                    HeightRequest="34"
+                                                    CornerRadius="6" />
+                                        </Grid>
+                                        <Editor x:Name="AnalysisResultEditor"
+                                                IsReadOnly="True"
+                                                HeightRequest="300"
+                                                FontFamily="Menlo"
+                                                FontSize="11.5"
+                                                BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
                                     </VerticalStackLayout>
-                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                        <Label Text="Đến X" FontSize="11" TextColor="#475569" />
-                                        <Entry x:Name="TableEndEntry" Text="5" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
+
+                                    <!-- Panel Bảng giá trị -->
+                                    <VerticalStackLayout x:Name="TablePanel" IsVisible="False" Spacing="7">
+                                        <Picker x:Name="TableFuncPicker" Title="Chọn hàm f(x)" FontSize="12" HeightRequest="34" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" TitleColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                <Label Text="Từ X" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                                <Entry x:Name="TableStartEntry" Text="-5" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="Đến X" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                                <Entry x:Name="TableEndEntry" Text="5" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                                <Label Text="Bước" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                                <Entry x:Name="TableStepEntry" Text="0.5" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                            <Button Grid.Column="0"
+                                                    Text="Xem bảng"
+                                                    Clicked="OnGenerateTableClicked"
+                                                    BackgroundColor="#2563EB"
+                                                    TextColor="#FFFFFF"
+                                                    FontSize="12"
+                                                    HeightRequest="34"
+                                                    CornerRadius="6" />
+                                            <Button Grid.Column="1"
+                                                    Text="Xuất CSV"
+                                                    Clicked="OnExportCsvClicked"
+                                                    BackgroundColor="#0F766E"
+                                                    TextColor="#FFFFFF"
+                                                    FontSize="12"
+                                                    HeightRequest="34"
+                                                    CornerRadius="6" />
+                                        </Grid>
+                                        <CollectionView x:Name="ValueTableCollection"
+                                                        HeightRequest="300"
+                                                        SelectionMode="None">
+                                            <CollectionView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:ValueTableDisplayRow">
+                                                    <Grid ColumnDefinitions="*,2*" Padding="4,4">
+                                                        <Label Grid.Column="0" Text="{Binding XText}" FontSize="12" TextColor="{AppThemeBinding Light=#334155, Dark=#94A3B8}" />
+                                                        <Label Grid.Column="1" Text="{Binding YText}" FontSize="12" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </CollectionView.ItemTemplate>
+                                        </CollectionView>
                                     </VerticalStackLayout>
-                                    <VerticalStackLayout Grid.Column="2" Spacing="2">
-                                        <Label Text="Bước" FontSize="11" TextColor="#475569" />
-                                        <Entry x:Name="TableStepEntry" Text="1" Keyboard="Numeric" FontSize="12" TextColor="#0F172A" />
-                                    </VerticalStackLayout>
-                                </Grid>
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                    <Button Grid.Column="0"
-                                            Text="Xem bảng"
-                                            Clicked="OnGenerateTableClicked"
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- TAB 3: CÀI ĐẶT -->
+                        <VerticalStackLayout x:Name="SettingsTabPanel" IsVisible="False" Spacing="10">
+                            <Border x:Name="SettingsCardBorder"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="12">
+                                <VerticalStackLayout Spacing="10">
+                                    <Label Text="Hệ tọa độ &amp; Đơn vị"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                            <Label Text="Hệ tọa độ" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                            <Picker x:Name="ModePicker" FontSize="12" HeightRequest="34" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" SelectedIndexChanged="OnModeChanged">
+                                                <Picker.ItemsSource>
+                                                    <x:Array Type="{x:Type x:String}">
+                                                        <x:String>Descartes (Cartesian)</x:String>
+                                                        <x:String>Cực (Polar)</x:String>
+                                                    </x:Array>
+                                                </Picker.ItemsSource>
+                                            </Picker>
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="Đơn vị góc" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                            <Picker x:Name="AngleModePicker" FontSize="12" HeightRequest="34" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" SelectedIndexChanged="OnAngleModeChanged">
+                                                <Picker.ItemsSource>
+                                                    <x:Array Type="{x:Type x:String}">
+                                                        <x:String>Radian</x:String>
+                                                        <x:String>Độ (°)</x:String>
+                                                    </x:Array>
+                                                </Picker.ItemsSource>
+                                            </Picker>
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <Label Grid.Column="0" Text="Độ nhạy Polar:" FontSize="12" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" VerticalOptions="Center" />
+                                        <Slider x:Name="PolarSensSlider"
+                                                Grid.Column="1"
+                                                Minimum="50"
+                                                Maximum="500"
+                                                Value="120"
+                                                ValueChanged="OnPolarSensChanged" />
+                                        <Label x:Name="PolarSensLabel" Grid.Column="2" Text="120" FontSize="12" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" VerticalOptions="Center" />
+                                    </Grid>
+
+                                    <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" />
+
+                                    <Label Text="Phạm vi hiển thị"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" />
+                                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                            <Label Text="X min" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                            <Entry x:Name="XMinEntry" Text="-8" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="X max" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                            <Entry x:Name="XMaxEntry" Text="8" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                            <Label Text="Y min" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                            <Entry x:Name="YMinEntry" Text="-8" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="3" Spacing="2">
+                                            <Label Text="Y max" FontSize="11" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                                            <Entry x:Name="YMaxEntry" Text="8" Keyboard="Numeric" FontSize="12" HeightRequest="32" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                    <Button Text="Áp dụng phạm vi"
+                                            Clicked="OnApplyRangeClicked"
                                             BackgroundColor="#2563EB"
                                             TextColor="#FFFFFF"
                                             FontSize="12"
-                                            HeightRequest="32"
+                                            HeightRequest="34"
                                             CornerRadius="6" />
-                                    <Button Grid.Column="1"
-                                            Text="Xuất CSV"
-                                            Clicked="OnExportCsvClicked"
-                                            BackgroundColor="#0F766E"
-                                            TextColor="#FFFFFF"
-                                            FontSize="12"
-                                            HeightRequest="32"
-                                            CornerRadius="6" />
-                                </Grid>
-                                <CollectionView x:Name="ValueTableCollection"
-                                                HeightRequest="150"
-                                                SelectionMode="None">
-                                    <CollectionView.ItemTemplate>
-                                        <DataTemplate x:DataType="models:ValueTableDisplayRow">
-                                            <Grid ColumnDefinitions="*,2*" Padding="4,3">
-                                                <Label Grid.Column="0" Text="{Binding XText}" FontSize="12" TextColor="#334155" />
-                                                <Label Grid.Column="1" Text="{Binding YText}" FontSize="12" TextColor="#0F172A" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </CollectionView.ItemTemplate>
-                                </CollectionView>
-                            </VerticalStackLayout>
+
+                                    <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" />
+
+                                    <Label Text="Hiển thị &amp; Tương tác"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}" />
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <Label Grid.Column="0" Text="Độ dày nét:" FontSize="12" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" VerticalOptions="Center" />
+                                        <Slider x:Name="PenWidthSlider" Grid.Column="1" Minimum="1" Maximum="5" Value="2.2" ValueChanged="OnPenWidthChanged" />
+                                        <Label x:Name="PenWidthLabel" Grid.Column="2" Text="2.2 px" FontSize="12" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" VerticalOptions="Center" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                                        <Label Grid.Row="0" Grid.Column="0" Text="Lưới chính" FontSize="12.5" TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" VerticalOptions="Center" />
+                                        <Switch x:Name="GridSwitch" Grid.Row="0" Grid.Column="1" IsToggled="True" Toggled="OnDisplayOptionToggled" />
+
+                                        <Label Grid.Row="1" Grid.Column="0" Text="Lưới phụ chi tiết" FontSize="12.5" TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" VerticalOptions="Center" />
+                                        <Switch x:Name="MinorGridSwitch" Grid.Row="1" Grid.Column="1" IsToggled="True" Toggled="OnDisplayOptionToggled" />
+
+                                        <Label Grid.Row="2" Grid.Column="0" Text="Chú thích biểu thức" FontSize="12.5" TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" VerticalOptions="Center" />
+                                        <Switch x:Name="LegendSwitch" Grid.Row="2" Grid.Column="1" IsToggled="True" Toggled="OnDisplayOptionToggled" />
+
+                                        <Label Grid.Row="3" Grid.Column="0" Text="Đường gióng &amp; Bám điểm" FontSize="12.5" TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" VerticalOptions="Center" />
+                                        <Switch x:Name="CrosshairSwitch" Grid.Row="3" Grid.Column="1" IsToggled="True" Toggled="OnDisplayOptionToggled" />
+
+                                        <Label Grid.Row="4" Grid.Column="0" Text="Xem trước đồ thị khi gõ" FontSize="12.5" TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" VerticalOptions="Center" />
+                                        <Switch x:Name="PreviewSwitch" Grid.Row="4" Grid.Column="1" IsToggled="True" Toggled="OnDisplayOptionToggled" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
                         </VerticalStackLayout>
-                    </Border>
-                </VerticalStackLayout>
-            </ScrollView>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
         </Border>
 
         <!-- Cột phải: Vùng vẽ đồ thị -->
         <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
-            <!-- Thanh công cụ nhanh -->
-            <Border Grid.Row="0"
-                    BackgroundColor="#F8FAFC"
-                    Stroke="#E2E8F0"
+            <!-- Thanh công cụ -->
+            <Border x:Name="ToolbarBorder"
+                    Grid.Row="0"
+                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
                     StrokeThickness="0,0,0,1"
-                    Padding="10,8">
-                <FlexLayout Wrap="Wrap"
-                            Direction="Row"
-                            AlignItems="Center">
-                    <Button Text="Zoom +" Clicked="OnZoomInClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="Zoom -" Clicked="OnZoomOutClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="X+" Clicked="OnZoomInXClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="8,4" CornerRadius="6" />
-                    <Button Text="X-" Clicked="OnZoomOutXClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="8,4" CornerRadius="6" />
-                    <Button Text="Y+" Clicked="OnZoomInYClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="8,4" CornerRadius="6" />
-                    <Button Text="Y-" Clicked="OnZoomOutYClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="8,4" CornerRadius="6" />
-                    <Button Text="←" Clicked="OnPanLeftClicked" Margin="4,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="13" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="↑" Clicked="OnPanUpClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="13" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="↓" Clicked="OnPanDownClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="13" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="→" Clicked="OnPanRightClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="13" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="Gốc (O)" Clicked="OnResetOriginClicked" Margin="4,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="Mặc định" Clicked="OnRestoreDefaultsClicked" Margin="0,2,6,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="10,4" CornerRadius="6" />
-                    <Button Text="Lưới" Clicked="OnToggleGridToolbarClicked" Margin="0,2,0,2" BackgroundColor="#FFFFFF" TextColor="#0F172A" BorderColor="#CBD5E1" BorderWidth="1" FontSize="12" HeightRequest="32" Padding="10,4" CornerRadius="6" />
+                    Padding="10,7">
+                <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">
+                    <Button x:Name="ToggleSidebarBtn" Text="◀" Clicked="OnToggleSidebarClicked" Margin="0,2,8,2" BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="Zoom +" Clicked="OnZoomInClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="Zoom -" Clicked="OnZoomOutClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="X+" Clicked="OnZoomInXClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="8,3" CornerRadius="6" />
+                    <Button Text="X-" Clicked="OnZoomOutXClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="8,3" CornerRadius="6" />
+                    <Button Text="Y+" Clicked="OnZoomInYClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="8,3" CornerRadius="6" />
+                    <Button Text="Y-" Clicked="OnZoomOutYClicked" Margin="0,2,8,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="8,3" CornerRadius="6" />
+                    <Button Text="←" Clicked="OnPanLeftClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="13" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="↑" Clicked="OnPanUpClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="13" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="↓" Clicked="OnPanDownClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="13" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="→" Clicked="OnPanRightClicked" Margin="0,2,8,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="13" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="1:1" Clicked="OnEqualizeAspectClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="Gốc (O)" Clicked="OnResetOriginClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="Mặc định" Clicked="OnRestoreDefaultsClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="Lưới" Clicked="OnToggleGridToolbarClicked" Margin="0,2,5,2" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BorderWidth="1" FontSize="12" HeightRequest="30" Padding="9,3" CornerRadius="6" />
+                    <Button Text="Lưu PNG" Clicked="OnSavePngClicked" Margin="0,2,0,2" BackgroundColor="#2563EB" TextColor="#FFFFFF" FontSize="12" HeightRequest="30" Padding="10,3" CornerRadius="6" />
                 </FlexLayout>
             </Border>
 
             <!-- Canvas đồ thị -->
             <GraphicsView x:Name="GraphCanvas"
                           Grid.Row="1"
-                          BackgroundColor="#FFFFFF">
+                          BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}">
                 <GraphicsView.GestureRecognizers>
                     <PointerGestureRecognizer PointerMoved="OnCanvasPointerMoved"
                                               PointerExited="OnCanvasPointerExited" />
                     <PanGestureRecognizer PanUpdated="OnCanvasPanUpdated" />
+                    <PinchGestureRecognizer PinchUpdated="OnCanvasPinchUpdated" />
+                    <TapGestureRecognizer NumberOfTapsRequired="2"
+                                          Tapped="OnCanvasDoubleTapped" />
                 </GraphicsView.GestureRecognizers>
             </GraphicsView>
 
-            <!-- Thanh trạng thái dưới -->
-            <Border Grid.Row="2"
-                    BackgroundColor="#F8FAFC"
-                    Stroke="#E2E8F0"
+            <!-- Thanh trạng thái -->
+            <Border x:Name="StatusBarBorder"
+                    Grid.Row="2"
+                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
                     StrokeThickness="0,1,0,0"
                     Padding="12,6">
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <Label x:Name="StatusCoordLabel"
                            Grid.Column="0"
-                           Text="Di chuột lên đồ thị để xem tọa độ"
+                           Text="Di chuột lên đồ thị để xem tọa độ &amp; bám đường cong"
                            FontSize="12"
-                           TextColor="#0F172A"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                            VerticalOptions="Center" />
-                    <Label Grid.Column="1"
-                           Text="Kéo để di chuyển • Bấm chấm màu để đổi màu • Bấm f' để vẽ đạo hàm"
+                    <Label x:Name="StatusToastLabel"
+                           Grid.Column="1"
+                           Text="Kéo để di chuyển • Nhấp đúp để zoom • Chụm để phóng to/thu nhỏ"
                            FontSize="11"
-                           TextColor="#64748B"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
                            VerticalOptions="Center" />
                 </Grid>
             </Border>
