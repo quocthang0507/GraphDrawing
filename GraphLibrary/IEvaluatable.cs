@@ -1,18 +1,30 @@
-namespace GraphLibrary
+namespace GraphLibrary;
+
+public interface IEvaluatable
 {
-	public interface IEvaluatable
-	{
+	/// <summary>
+	/// Chuỗi biểu thức toán học.
+	/// </summary>
+	string ExpressionText { get; set; }
 
-		//Should return text for the expression
-		string ExpressionText { get; set; }
+	/// <summary>
+	/// Cho biết biểu thức có hợp lệ về cú pháp và có thể tính toán hay không.
+	/// </summary>
+	bool IsValid { get; }
 
-		//Should return if the expression is valid and can be evaluated
-		bool IsValid { get; }
+	/// <summary>
+	/// Thông báo lỗi cú pháp (null nếu biểu thức hợp lệ).
+	/// </summary>
+	string? ErrorMessage { get; }
 
-		///<summary>This method should evaluate the expression and return the result as double. It should return double.NaN in the case the expression cant be evaluated e.g. ln( -ve no. )</summary>
-		///<param name="dvalueX">The value of X at which we want to evaluate the expression</param>
-		///<returns>The result of expression evaluation as a double</returns>
-		double Evaluate(double dvalueX);
+	/// <summary>
+	/// Tính giá trị biểu thức tại <paramref name="dvalueX"/> theo chế độ góc hiện hành.
+	/// Trả về <see cref="double.NaN"/> nếu không xác định.
+	/// </summary>
+	double Evaluate(double dvalueX);
 
-	}
+	/// <summary>
+	/// Tính giá trị biểu thức tại <paramref name="dvalueX"/> theo <paramref name="angleMode"/> chỉ định.
+	/// </summary>
+	double Evaluate(double dvalueX, AngleMode angleMode) => Evaluate(dvalueX);
 }

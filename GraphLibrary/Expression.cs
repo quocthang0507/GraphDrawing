@@ -1,600 +1,528 @@
-using System;
-using System.Collections.Generic;
+using System.Globalization;
 
-namespace GraphLibrary
+namespace GraphLibrary;
+
+/// <summary>
+/// Bộ phân tích và tính giá trị biểu thức toán học sử dụng Tokenizer + Recursive Descent Parser (AST).
+/// Hỗ trợ độ ưu tiên toán tử chuẩn, nhân ẩn (2x, 3sin(x)), ký hiệu khoa học, hằng số và chế độ Radian/Độ.
+/// </summary>
+public class Expression : IEvaluatable
 {
-	public class Expression : IEvaluatable
+	private static readonly Dictionary<string, double> Constants = new(StringComparer.OrdinalIgnoreCase)
 	{
-		private string text = "";
-		private string textInternal = "";
-		private bool isValid = false;
-		private readonly char charX = 'x';
-		private readonly Dictionary<string, double> constants;
+		["pi"] = Math.PI,
+		["π"] = Math.PI,
+		["e"] = Math.E,
+		["tau"] = Math.Tau,
+		["phi"] = (1.0 + Math.Sqrt(5.0)) / 2.0
+	};
 
-		public Expression(string expressionText)
+	private static readonly Dictionary<string, Func<double, AngleMode, double>> Functions =
+		new(StringComparer.OrdinalIgnoreCase)
 		{
-			constants = new Dictionary<string, double>
-			{
-				{ "pi",Math.PI },
-				{ "e",Math.E }
-			};
-			ExpressionText = expressionText;
+			["abs"] = (v, _) => Math.Abs(v),
+			["sin"] = (v, m) => Math.Sin(ToRadians(v, m)),
+			["cos"] = (v, m) => Math.Cos(ToRadians(v, m)),
+			["tan"] = (v, m) => Math.Tan(ToRadians(v, m)),
+			["sec"] = (v, m) => 1.0 / Math.Cos(ToRadians(v, m)),
+			["cosec"] = (v, m) => 1.0 / Math.Sin(ToRadians(v, m)),
+			["csc"] = (v, m) => 1.0 / Math.Sin(ToRadians(v, m)),
+			["cot"] = (v, m) => 1.0 / Math.Tan(ToRadians(v, m)),
+			["arcsin"] = (v, m) => FromRadians(Math.Asin(v), m),
+			["asin"] = (v, m) => FromRadians(Math.Asin(v), m),
+			["arccos"] = (v, m) => FromRadians(Math.Acos(v), m),
+			["acos"] = (v, m) => FromRadians(Math.Acos(v), m),
+			["arctan"] = (v, m) => FromRadians(Math.Atan(v), m),
+			["atan"] = (v, m) => FromRadians(Math.Atan(v), m),
+			["exp"] = (v, _) => Math.Exp(v),
+			["ln"] = (v, _) => Math.Log(v),
+			["log"] = (v, _) => Math.Log10(v),
+			["log10"] = (v, _) => Math.Log10(v),
+			["log2"] = (v, _) => Math.Log2(v),
+			["antilog"] = (v, _) => Math.Pow(10.0, v),
+			["sqrt"] = (v, _) => Math.Sqrt(v),
+			["cbrt"] = (v, _) => Math.Cbrt(v),
+			["sinh"] = (v, _) => Math.Sinh(v),
+			["cosh"] = (v, _) => Math.Cosh(v),
+			["tanh"] = (v, _) => Math.Tanh(v),
+			["arcsinh"] = (v, _) => Math.Asinh(v),
+			["asinh"] = (v, _) => Math.Asinh(v),
+			["arccosh"] = (v, _) => Math.Acosh(v),
+			["acosh"] = (v, _) => Math.Acosh(v),
+			["arctanh"] = (v, _) => Math.Atanh(v),
+			["atanh"] = (v, _) => Math.Atanh(v),
+			["floor"] = (v, _) => Math.Floor(v),
+			["ceil"] = (v, _) => Math.Ceiling(v),
+			["ceiling"] = (v, _) => Math.Ceiling(v),
+			["round"] = (v, _) => Math.Round(v),
+			["sign"] = (v, _) => Math.Sign(v)
+		};
+
+	private string _text = string.Empty;
+	private ExprNode? _root;
+	private bool _isValid;
+	private string? _errorMessage;
+
+	public Expression(string expressionText)
+	{
+		ExpressionText = expressionText;
+	}
+
+	public string ExpressionText
+	{
+		get => _text;
+		set
+		{
+			_text = value ?? string.Empty;
+			Compile();
+		}
+	}
+
+	public bool IsValid => _isValid;
+
+	public string? ErrorMessage => _errorMessage;
+
+	public double Evaluate(double dvalueX) => Evaluate(dvalueX, ExpressionHelper.AngleMode);
+
+	public double Evaluate(double dvalueX, AngleMode angleMode)
+	{
+		if (!_isValid || _root is null || double.IsNaN(dvalueX))
+		{
+			return double.NaN;
 		}
 
-		public string ExpressionText
+		try
 		{
-			get => text;
-			set
-			{
-				text = value;
-				textInternal = "(" + value + ")";
-				textInternal = InsertPrecedenceBrackets().Trim();
-				Validate();
-			}
+			return _root.Evaluate(dvalueX, angleMode);
 		}
-
-		public bool IsValid => isValid;
-
-		public double Evaluate(double dvalueX)
+		catch
 		{
-			if (!isValid)
-			{
-				return double.NaN;
-			}
-			return EvaluateInternal(dvalueX, 0, out int temp);
+			return double.NaN;
 		}
+	}
 
-		public static double GetR(double X, double Y)
+	public static bool IsSupportedFunction(string? name) =>
+		!string.IsNullOrWhiteSpace(name) && Functions.ContainsKey(name.Trim());
+
+	public static double GetR(double x, double y) => Math.Sqrt(x * x + y * y);
+
+	public static double GetTheta(double x, double y)
+	{
+		if (x == 0 && y == 0)
 		{
-			return Math.Sqrt(X * X + Y * Y);
-		}
-
-		public static double GetTheta(double X, double Y)
-		{
-			double theta;
-			if (X == 0)
-			{
-				if (Y > 0)
-				{
-					theta = Math.PI / 2;
-				}
-				else
-				{
-					theta = -Math.PI / 2;
-				}
-			}
-			else
-			{
-				theta = Math.Atan(Y / X);
-			}
-
-			//actual range of theta is from 0 to 2PI
-			if (X < 0)
-			{
-				theta += Math.PI;
-			}
-			else if (Y < 0)
-			{
-				theta += 2 * Math.PI;
-			}
-
-			return theta;
-		}
-
-		private void Validate()
-		{
-			try
-			{
-				//if expression does not throw an exception when evaluated at "1",we assume it to be valid
-				EvaluateInternal(1, 0, out int temp);
-				isValid = true;
-			}
-			catch (FormatException)
-			{
-				isValid = false;
-			}
-			catch (KeyNotFoundException)
-			{
-				isValid = false;
-			}
-
-		}
-
-		private static bool IsOperator(char character)
-		{
-			if (character == '+' || character == '-' || character == '*' || character == '/' || character == '^' || character == '%')
-			{
-				return true;
-			}
-
-			return false;
-		}
-
-		public double EvaluateInternal(double dvalueX, int startIndex, out int endIndex)
-		{
-			//exceptions are bubbled up
-
-			//dAnswer is the running total
-			double answer = 0, operand = 0;
-			char currChar, opr = '+';
-			string strAngleOperator;
-
-			for (int i = startIndex + 1; i < textInternal.Length; i++)
-			{
-				startIndex = i;
-				currChar = textInternal[startIndex];
-
-				// if found a number,update dOperand
-				if (char.IsDigit(currChar))
-				{
-					while (char.IsDigit(textInternal[i]) || textInternal[i] == '.')
-					{
-						i++;
-					}
-
-					operand = Convert.ToDouble(textInternal.Substring(startIndex, i - startIndex));
-					i--;
-				}
-				//if found an operator
-				else if (IsOperator(currChar))
-				{
-					answer = DoOperation(answer, operand, opr);
-					opr = currChar;
-				}
-				//if found independent variable
-				else if (char.ToLower(currChar) == charX)
-				{
-					operand = dvalueX;
-				}
-				//if found a bracket,solve it first
-				else if (currChar == '(')
-				{
-					operand = EvaluateInternal(dvalueX, i, out endIndex);
-					i = endIndex;
-				}
-				//if found closing bracket,return result
-				else if (currChar == ')')
-				{
-					answer = DoOperation(answer, operand, opr);
-					endIndex = i;
-					return answer;
-				}
-				else //could be any function e.g. "sin" or any constant e.g "pi"
-				{
-					while (char.IsLetter(textInternal[i]))
-					{
-						i++;
-					}
-					//if we got letters followed by "(",we've got a function else a constant
-					if (textInternal[i] == '(')
-					{
-						strAngleOperator = textInternal.Substring(startIndex, i - startIndex).ToLower();
-						operand = EvaluateInternal(dvalueX, i, out endIndex);
-						i = endIndex;
-						operand = DoAngleOperation(operand, strAngleOperator);
-					}
-					else //constant
-					{
-						operand = constants[textInternal.Substring(startIndex, i - startIndex).ToLower()];
-						i--;
-					}
-				}
-				if (double.IsNaN(answer) || double.IsNaN(operand))
-				{
-					endIndex = i;
-					return double.NaN;
-				}
-			}
-			endIndex = textInternal.Length;
 			return 0;
 		}
 
-		/// <summary>
-		/// This function contains definitions for supported functions, we can add more also
-		/// </summary>
-		/// <param name="operand"></param>
-		/// <param name="operator"></param>
-		/// <returns></returns>
-		private static double DoAngleOperation(double operand, string @operator)
+		double theta = Math.Atan2(y, x);
+		if (theta < 0)
 		{
-			const double pi = 3.1415926535897932384626433832795;
-			@operator = @operator.ToLower();
-			switch (@operator)
-			{
-				case "abs":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Abs(operand);
-					}
-					else
-					{
-						return Math.Abs(operand * pi / 180);
-					}
+			theta += 2 * Math.PI;
+		}
+		return theta;
+	}
 
-				case "sin":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Sin(operand);
-					}
-					else
-					{
-						return Math.Sin(operand * pi / 180);
-					}
+	private static double ToRadians(double value, AngleMode mode) =>
+		mode == AngleMode.Degree ? value * Math.PI / 180.0 : value;
 
-				case "cos":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Cos(operand);
-					}
-					else
-					{
-						return Math.Cos(operand * pi / 180);
-					}
+	private static double FromRadians(double radians, AngleMode mode) =>
+		mode == AngleMode.Degree ? radians * 180.0 / Math.PI : radians;
 
-				case "tan":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Tan(operand);
-					}
-					else
-					{
-						return Math.Tan(operand * pi / 180);
-					}
+	private void Compile()
+	{
+		_root = null;
+		_isValid = false;
+		_errorMessage = null;
 
-				case "sec":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return 1.0 / Math.Cos(operand);
-					}
-					else
-					{
-						return 1.0 / Math.Cos(operand * pi / 180);
-					}
-
-				case "cosec":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return 1.0 / Math.Sin(operand);
-					}
-					else
-					{
-						return 1.0 / Math.Sin(operand * pi / 180);
-					}
-
-				case "cot":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return 1.0 / Math.Tan(operand);
-					}
-					else
-					{
-						return 1.0 / Math.Tan(operand * pi / 180);
-					}
-
-				case "arcsin":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Asin(operand);
-					}
-					else
-					{
-						return Math.Asin(operand * pi / 180);
-					}
-
-				case "arccos":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Acos(operand);
-					}
-					else
-					{
-						return Math.Acos(operand * pi / 180);
-					}
-
-				case "arctan":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Atan(operand);
-					}
-					else
-					{
-						return Math.Atan(operand * pi / 180);
-					}
-
-				case "exp":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Exp(operand);
-					}
-					else
-					{
-						return Math.Exp(operand * pi / 180);
-					}
-
-				case "ln":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Log(operand);
-					}
-					else
-					{
-						return Math.Log(operand * pi / 180);
-					}
-
-				case "log":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Log10(operand);
-					}
-					else
-					{
-						return Math.Log10(operand * pi / 180);
-					}
-
-				case "antilog":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Pow(10, operand);
-					}
-					else
-					{
-						return Math.Pow(10, operand) * pi / 180;
-					}
-
-				case "sqrt":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Sqrt(operand);
-					}
-					else
-					{
-						return Math.Sqrt(operand * pi / 180);
-					}
-
-				case "sinh":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Sinh(operand);
-					}
-					else
-					{
-						return Math.Sinh(operand * pi / 180);
-					}
-
-				case "cosh":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Cosh(operand);
-					}
-					else
-					{
-						return Math.Cosh(operand * pi / 180);
-					}
-
-				case "tanh":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Tanh(operand);
-					}
-					else
-					{
-						return Math.Tanh(operand * pi / 180);
-					}
-
-				case "arcsinh":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Log(operand + Math.Sqrt(operand * operand + 1));
-					}
-					else
-					{
-						return Math.Log(operand + Math.Sqrt((operand * operand + 1) * pi / 180));
-					}
-
-				case "arccosh":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Log(operand + Math.Sqrt(operand * operand - 1));
-					}
-					else
-					{
-						return Math.Log(operand + Math.Sqrt((operand * operand - 1) * pi / 180));
-					}
-
-				case "arctanh":
-					if (ExpressionHelper.BlnRadian)
-					{
-						return Math.Log((1 + operand) / (1 - operand)) / 2;
-					}
-					else
-					{
-						return Math.Log(((1 + operand) / (1 - operand)) * pi / 180) / 2;
-					}
-
-				default:
-					return double.NaN;
-			}
+		if (string.IsNullOrWhiteSpace(_text))
+		{
+			_errorMessage = "Biểu thức không được để trống.";
+			return;
 		}
 
-		private static double DoOperation(double operand1, double operand2, char @operator)
+		try
 		{
-			switch (@operator)
+			var tokens = Tokenize(_text);
+			var parser = new Parser(tokens);
+			_root = parser.Parse();
+			_isValid = true;
+		}
+		catch (ExpressionSyntaxException ex)
+		{
+			_errorMessage = ex.Message;
+			_root = null;
+			_isValid = false;
+		}
+	}
+
+	private enum TokenType
+	{
+		Number,
+		Identifier,
+		Plus,
+		Minus,
+		Multiply,
+		Divide,
+		Modulo,
+		Power,
+		LeftParen,
+		RightParen,
+		End
+	}
+
+	private readonly record struct Token(TokenType Type, string Lexeme, double NumericValue, int Position);
+
+	private static List<Token> Tokenize(string input)
+	{
+		var tokens = new List<Token>();
+		int i = 0;
+		int len = input.Length;
+
+		while (i < len)
+		{
+			char ch = input[i];
+
+			if (char.IsWhiteSpace(ch))
+			{
+				i++;
+				continue;
+			}
+
+			if (char.IsDigit(ch) || (ch == '.' && i + 1 < len && char.IsDigit(input[i + 1])))
+			{
+				int start = i;
+				bool hasDot = false;
+				while (i < len)
+				{
+					char c = input[i];
+					if (char.IsDigit(c))
+					{
+						i++;
+					}
+					else if (c == '.' && !hasDot)
+					{
+						hasDot = true;
+						i++;
+					}
+					else
+					{
+						break;
+					}
+				}
+
+				// Ký hiệu khoa học (ví dụ: 1e-5, 2.5E+3). Không ăn 'e' nếu đây là hằng số Euler như '2e' hay '2e^x'.
+				if (i < len && (input[i] == 'e' || input[i] == 'E'))
+				{
+					bool hasExponentDigits =
+						(i + 1 < len && char.IsDigit(input[i + 1])) ||
+						(i + 2 < len && (input[i + 1] == '+' || input[i + 1] == '-') && char.IsDigit(input[i + 2]));
+
+					if (hasExponentDigits)
+					{
+						i++; // 'e' / 'E'
+						if (input[i] == '+' || input[i] == '-')
+						{
+							i++;
+						}
+						while (i < len && char.IsDigit(input[i]))
+						{
+							i++;
+						}
+					}
+				}
+
+				string numText = input[start..i];
+				if (!double.TryParse(numText, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+				{
+					throw new ExpressionSyntaxException($"Số không hợp lệ '{numText}' tại vị trí {start + 1}.");
+				}
+
+				tokens.Add(new Token(TokenType.Number, numText, value, start));
+				continue;
+			}
+
+			if (char.IsLetter(ch) || ch == 'π' || ch == 'θ')
+			{
+				int start = i;
+				if (ch == 'π' || ch == 'θ')
+				{
+					i++;
+				}
+				else
+				{
+					while (i < len && char.IsLetter(input[i]))
+					{
+						i++;
+					}
+
+					// Hỗ trợ tên hàm có số ở cuối như log2(...) và log10(...)
+					string ident = input[start..i];
+					if (ident.Equals("log", StringComparison.OrdinalIgnoreCase))
+					{
+						if (i + 1 < len && input[i] == '2' && input[i + 1] == '(')
+						{
+							i++;
+						}
+						else if (i + 2 < len && input[i] == '1' && input[i + 1] == '0' && input[i + 2] == '(')
+						{
+							i += 2;
+						}
+					}
+				}
+
+				tokens.Add(new Token(TokenType.Identifier, input[start..i], 0, start));
+				continue;
+			}
+
+			switch (ch)
 			{
 				case '+':
-					return operand1 + operand2;
+					tokens.Add(new Token(TokenType.Plus, "+", 0, i));
+					break;
 				case '-':
-					return operand1 - operand2;
+				case '−':
+					tokens.Add(new Token(TokenType.Minus, "-", 0, i));
+					break;
 				case '*':
-					return operand1 * operand2;
+				case '×':
+				case '·':
+					tokens.Add(new Token(TokenType.Multiply, "*", 0, i));
+					break;
 				case '/':
-					return operand1 / operand2;
-				case '^':
-					return Math.Pow(operand1, operand2);
+					tokens.Add(new Token(TokenType.Divide, "/", 0, i));
+					break;
 				case '%':
-					return operand1 % operand2;
+					tokens.Add(new Token(TokenType.Modulo, "%", 0, i));
+					break;
+				case '^':
+					tokens.Add(new Token(TokenType.Power, "^", 0, i));
+					break;
+				case '(':
+					tokens.Add(new Token(TokenType.LeftParen, "(", 0, i));
+					break;
+				case ')':
+					tokens.Add(new Token(TokenType.RightParen, ")", 0, i));
+					break;
 				default:
-					return double.NaN;
+					throw new ExpressionSyntaxException($"Ký tự không hợp lệ '{ch}' tại vị trí {i + 1}.");
 			}
+			i++;
 		}
 
-		/// <summary>
-		/// Insert brackets at appropriate positions since the evaluation function 
-		/// only evaluates from Left To Right considering only bracket's precedence
-		/// </summary>
-		/// <returns></returns>
-		private string InsertPrecedenceBrackets()
+		tokens.Add(new Token(TokenType.End, string.Empty, 0, len));
+		return tokens;
+	}
+
+	private sealed class Parser(List<Token> tokens)
+	{
+		private int _pos;
+
+		private Token Current => tokens[_pos];
+		private Token PeekNext => _pos + 1 < tokens.Count ? tokens[_pos + 1] : tokens[^1];
+
+		public ExprNode Parse()
 		{
-			int nBrackets = 0;
-			bool isReplace = false;
-			int lenExpression;
-			string expression = textInternal;
-
-			//Precedence for * && /
-			int i = 1;
-			lenExpression = expression.Length;
-			int j;
-			while (i <= lenExpression)
+			var node = ParseExpression();
+			if (Current.Type != TokenType.End)
 			{
-				if (expression.Substring(-1 + i, 1) == "*" || expression.Substring(-1 + i, 1) == "/")
-				{
-					for (j = i - 1; j > 0; j--)
-					{
-						if (expression.Substring(-1 + j, 1) == ")")
-						{
-							nBrackets++;
-						}
-
-						if (expression.Substring(-1 + j, 1) == "(")
-						{
-							nBrackets--;
-						}
-
-						if (nBrackets < 0)
-						{
-							break;
-						}
-
-						if (nBrackets == 0)
-						{
-							if (expression.Substring(-1 + j, 1) == "+" || expression.Substring(-1 + j, 1) == "-")
-							{
-								expression = expression.Substring(0, j) + "(" + expression.Substring(j);
-								isReplace = true;
-								i++;
-								break;
-							}
-						}
-					}
-					nBrackets = 0;
-					j = i;
-					i++;
-					while (isReplace)
-					{
-						j++;
-						if (expression.Substring(-1 + j, 1) == "(")
-						{
-							nBrackets++;
-						}
-
-						if (expression.Substring(-1 + j, 1) == ")")
-						{
-							if (nBrackets == 0)
-							{
-								expression = expression.Substring(0, j - 1) + ")" + expression.Substring(-1 + j);
-								isReplace = false;
-								i++;
-								break;
-							}
-							else
-							{
-								nBrackets--;
-							}
-						}
-						if (expression.Substring(-1 + j, 1) == "+" || expression.Substring(-1 + j, 1) == "-")
-						{
-							expression = expression.Substring(0, j - 1) + ")" + expression.Substring(-1 + j);
-							isReplace = false;
-							i++;
-							break;
-						}
-					}
-				}
-				lenExpression = expression.Length;
-				i++;
+				throw new ExpressionSyntaxException(
+					$"Ký hiệu không mong đợi '{Current.Lexeme}' tại vị trí {Current.Position + 1}.");
 			}
+			return node;
+		}
 
-			//Precedence for ^ && %
-			i = 1;
-			lenExpression = expression.Length;
-			while (i <= lenExpression)
+		private ExprNode ParseExpression()
+		{
+			var left = ParseTerm();
+			while (Current.Type is TokenType.Plus or TokenType.Minus)
 			{
-				if (expression.Substring(-1 + i, 1) == "^" || expression.Substring(-1 + i, 1) == "%")
-				{
-					for (j = i - 1; j > 0; j--)
-					{
-						if (expression.Substring(-1 + j, 1) == ")")
-						{
-							nBrackets++;
-						}
-						else if (expression.Substring(-1 + j, 1) == "(")
-						{
-							nBrackets--;
-						}
-
-						if (nBrackets < 0)
-						{
-							break;
-						}
-						else if (nBrackets == 0)
-						{
-							if (expression.Substring(-1 + j, 1) == "+" || expression.Substring(-1 + j, 1) == "-" || expression.Substring(-1 + j, 1) == "*" || expression.Substring(-1 + j, 1) == "/")
-							{
-								expression = expression.Substring(0, j) + "(" + expression.Substring(j);
-								isReplace = true;
-								i++;
-								break;
-							}
-						}
-					}
-					nBrackets = 0;
-					j = i;
-					i++;
-					while (isReplace)
-					{
-						j++;
-						if (expression.Substring(-1 + j, 1) == "(")
-						{
-							nBrackets++;
-						}
-
-						if (expression.Substring(-1 + j, 1) == ")")
-						{
-							if (nBrackets == 0)
-							{
-								expression = expression.Substring(0, j - 1) + ")" + expression.Substring(-1 + j);
-								isReplace = false;
-								i++;
-								break;
-							}
-							else
-							{
-								nBrackets -= 1;
-							}
-						}
-						if (expression.Substring(-1 + j, 1) == "+" || expression.Substring(-1 + j, 1) == "-" || expression.Substring(-1 + j, 1) == "*" || expression.Substring(-1 + j, 1) == "/")
-						{
-							expression = expression.Substring(0, j - 1) + ")" + expression.Substring(-1 + j);
-							isReplace = false;
-							i++;
-							break;
-						}
-					}
-				}
-				lenExpression = expression.Length;
-				i++;
+				var op = Current.Type;
+				_pos++;
+				var right = ParseTerm();
+				left = new BinaryNode(op, left, right);
 			}
-			return expression;
+			return left;
+		}
+
+		private ExprNode ParseTerm()
+		{
+			var left = ParseUnary();
+			while (true)
+			{
+				if (Current.Type is TokenType.Multiply or TokenType.Divide or TokenType.Modulo)
+				{
+					var op = Current.Type;
+					_pos++;
+					var right = ParseUnary();
+					left = new BinaryNode(op, left, right);
+				}
+				else if (CanStartPrimary(Current.Type))
+				{
+					// Nhân ẩn: 2x, 3sin(x), (x+1)(x-1), 2(x+1), x sin(x)
+					var right = ParseUnary();
+					left = new BinaryNode(TokenType.Multiply, left, right);
+				}
+				else
+				{
+					break;
+				}
+			}
+			return left;
+		}
+
+		private static bool CanStartPrimary(TokenType type) =>
+			type is TokenType.Number or TokenType.Identifier or TokenType.LeftParen;
+
+		private ExprNode ParseUnary()
+		{
+			if (Current.Type == TokenType.Plus)
+			{
+				_pos++;
+				return ParseUnary();
+			}
+			if (Current.Type == TokenType.Minus)
+			{
+				_pos++;
+				return new NegateNode(ParseUnary());
+			}
+			return ParsePower();
+		}
+
+		private ExprNode ParsePower()
+		{
+			var baseNode = ParsePrimary();
+			if (Current.Type == TokenType.Power)
+			{
+				_pos++;
+				// Kết hợp phải: 2^3^2 = 2^(3^2), đồng thời cho phép số mũ âm 2^-3
+				var exponent = ParseUnary();
+				return new BinaryNode(TokenType.Power, baseNode, exponent);
+			}
+			return baseNode;
+		}
+
+		private ExprNode ParsePrimary()
+		{
+			var tok = Current;
+			switch (tok.Type)
+			{
+				case TokenType.Number:
+					_pos++;
+					return new ConstantNode(tok.NumericValue);
+
+				case TokenType.LeftParen:
+				{
+					_pos++;
+					if (Current.Type == TokenType.RightParen)
+					{
+						throw new ExpressionSyntaxException($"Ngoặc trống '()' tại vị trí {tok.Position + 1}.");
+					}
+					var inner = ParseExpression();
+					if (Current.Type != TokenType.RightParen)
+					{
+						throw new ExpressionSyntaxException($"Thiếu dấu đóng ngoặc ')' cho dấu '(' tại vị trí {tok.Position + 1}.");
+					}
+					_pos++;
+					return inner;
+				}
+
+				case TokenType.Identifier:
+				{
+					_pos++;
+					string name = tok.Lexeme;
+					if (Current.Type == TokenType.LeftParen)
+					{
+						if (!Functions.TryGetValue(name, out var fn))
+						{
+							throw new ExpressionSyntaxException($"Hàm không được hỗ trợ '{name}' tại vị trí {tok.Position + 1}.");
+						}
+						int parenPos = Current.Position;
+						_pos++; // '('
+						if (Current.Type == TokenType.RightParen)
+						{
+							throw new ExpressionSyntaxException($"Hàm '{name}()' thiếu đối số tại vị trí {parenPos + 1}.");
+						}
+						var arg = ParseExpression();
+						if (Current.Type != TokenType.RightParen)
+						{
+							throw new ExpressionSyntaxException($"Thiếu dấu đóng ngoặc ')' của hàm '{name}' tại vị trí {parenPos + 1}.");
+						}
+						_pos++; // ')'
+						return new FunctionNode(fn, arg);
+					}
+
+					if (name.Equals("x", StringComparison.OrdinalIgnoreCase) ||
+						name.Equals("t", StringComparison.OrdinalIgnoreCase) ||
+						name.Equals("θ", StringComparison.OrdinalIgnoreCase))
+					{
+						return VariableNode.Instance;
+					}
+
+					if (Constants.TryGetValue(name, out double constVal))
+					{
+						return new ConstantNode(constVal);
+					}
+
+					if (Functions.ContainsKey(name))
+					{
+						throw new ExpressionSyntaxException($"Hàm '{name}' cần có cặp ngoặc đơn, ví dụ {name}(x).");
+					}
+
+					throw new ExpressionSyntaxException($"Không nhận diện được biến hoặc hằng số '{name}' tại vị trí {tok.Position + 1}.");
+				}
+
+				case TokenType.End:
+					throw new ExpressionSyntaxException("Biểu thức kết thúc đột ngột, thiếu toán hạng.");
+
+				default:
+					throw new ExpressionSyntaxException($"Thiếu toán hạng trước '{tok.Lexeme}' tại vị trí {tok.Position + 1}.");
+			}
+		}
+	}
+
+	private sealed class ExpressionSyntaxException(string message) : Exception(message);
+
+	private abstract class ExprNode
+	{
+		public abstract double Evaluate(double x, AngleMode mode);
+	}
+
+	private sealed class ConstantNode(double value) : ExprNode
+	{
+		public override double Evaluate(double x, AngleMode mode) => value;
+	}
+
+	private sealed class VariableNode : ExprNode
+	{
+		public static readonly VariableNode Instance = new();
+		public override double Evaluate(double x, AngleMode mode) => x;
+	}
+
+	private sealed class NegateNode(ExprNode inner) : ExprNode
+	{
+		public override double Evaluate(double x, AngleMode mode) => -inner.Evaluate(x, mode);
+	}
+
+	private sealed class FunctionNode(Func<double, AngleMode, double> fn, ExprNode arg) : ExprNode
+	{
+		public override double Evaluate(double x, AngleMode mode) => fn(arg.Evaluate(x, mode), mode);
+	}
+
+	private sealed class BinaryNode(TokenType op, ExprNode left, ExprNode right) : ExprNode
+	{
+		public override double Evaluate(double x, AngleMode mode)
+		{
+			double a = left.Evaluate(x, mode);
+			double b = right.Evaluate(x, mode);
+			return op switch
+			{
+				TokenType.Plus => a + b,
+				TokenType.Minus => a - b,
+				TokenType.Multiply => a * b,
+				TokenType.Divide => a / b,
+				TokenType.Modulo => a % b,
+				TokenType.Power => Math.Pow(a, b),
+				_ => double.NaN
+			};
 		}
 	}
 }
-

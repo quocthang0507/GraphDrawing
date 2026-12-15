@@ -1,261 +1,27 @@
-﻿<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="12.0">
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>8.0.50727</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{4C7CCF2B-A3AF-4035-88FA-2E449321BC81}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>GraphDrawing</RootNamespace>
-    <AssemblyName>GraphDrawing</AssemblyName>
-    <SccProjectName>
-    </SccProjectName>
-    <SccLocalPath>
-    </SccLocalPath>
-    <SccAuxPath>
-    </SccAuxPath>
-    <SccProvider>
-    </SccProvider>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
     <ApplicationIcon>Resources\appgraph.ico</ApplicationIcon>
-    <FileUpgradeFlags>
-    </FileUpgradeFlags>
-    <UpgradeBackupLocation>
-    </UpgradeBackupLocation>
-    <OldToolsVersion>2.0</OldToolsVersion>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <TargetFrameworkProfile />
-    <PublishUrl>publish\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Disk</InstallFrom>
-    <UpdateEnabled>false</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>0</ApplicationRevision>
-    <ApplicationVersion>1.2.0.0</ApplicationVersion>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <PublishWizardCompleted>true</PublishWizardCompleted>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+    <AssemblyTitle>GraphDrawing</AssemblyTitle>
+    <Product>GraphDrawing</Product>
+    <Description>Draw mathematical graphs in Windows Forms</Description>
+    <Version>2.0.0</Version>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ManifestCertificateThumbprint>4B0B0D05FD94EE92601B485247080DC60C42E816</ManifestCertificateThumbprint>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ManifestKeyFile>GraphDrawing_TemporaryKey.pfx</ManifestKeyFile>
-  </PropertyGroup>
-  <PropertyGroup>
-    <GenerateManifests>true</GenerateManifests>
-  </PropertyGroup>
-  <PropertyGroup>
-    <SignManifests>true</SignManifests>
-  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
+    <PackageReference Include="System.Resources.Extensions" Version="10.0.0" />
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="ExpressionPlotter.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="ExpressionPlotter.Designer.cs">
-      <DependentUpon>ExpressionPlotter.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Forms\ThongTin.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\ThongTin.Designer.cs">
-      <DependentUpon>ThongTin.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Forms\DoThi.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\DoThi.Designer.cs">
-      <DependentUpon>DoThi.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="Forms\ThongTin.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>ThongTin.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\DoThi.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>DoThi.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\TacGia.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>TacGia.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\ThayDoiDoThi.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>ThayDoiDoThi.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\BangGiaTri.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>BangGiaTri.cs</DependentUpon>
-    </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <None Include="app.config" />
-    <None Include="GraphDrawing_TemporaryKey.pfx" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-    <Compile Include="Forms\TacGia.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\TacGia.Designer.cs">
-      <DependentUpon>TacGia.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Forms\ThayDoiDoThi.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\ThayDoiDoThi.Designer.cs">
-      <DependentUpon>ThayDoiDoThi.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Forms\BangGiaTri.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\BangGiaTri.Designer.cs">
-      <DependentUpon>BangGiaTri.cs</DependentUpon>
-    </Compile>
+    <ProjectReference Include="..\GraphLibrary\GraphLibrary.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\appgraph.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\down.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\grid.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\left.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\origin.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\polar.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\polarDown.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\polarup.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\rectangular.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\right.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\scale.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\up.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\ZoomIn X.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Zoomin Y.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Zoomin.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\ZoomOut X.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\ZoomOut Y.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Zoomout.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\range.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\text.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\disk.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\copy.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Resources\exit.ico" />
-    <Content Include="Resources\VietGraph.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.2.0">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 2.0</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\GraphLibrary\GraphLibrary.csproj">
-      <Project>{5BB0042B-E172-4992-AE45-3B1B4BD7E873}</Project>
-      <Name>GraphLibrary</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
 </Project>
